@@ -2,6 +2,15 @@
 
 The dashboard at `www.yegnapay.com` proxies API calls through Next.js routes (`/api/user/*`) to the Express backend.
 
+## Build settings
+
+| Setting | Value |
+|---------|--------|
+| **Root Directory** | `client` (if repo is the full `yegna-pay` monorepo) |
+| **Build command** | `npm run build` (uses `next build --webpack` — required for `next/font/google` on Next 16) |
+
+If Root Directory is wrong, Vercel may build from repo root and Turbopack/font errors appear in logs.
+
 ## Required (Production)
 
 | Variable | Example | Notes |
