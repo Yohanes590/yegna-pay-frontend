@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const clientDir = path.dirname(fileURLToPath(import.meta.url));
+const monorepoRoot = path.join(clientDir, "..");
 
 const nextConfig: NextConfig = {
+  // Monorepo (yegna-pay/client on Vercel): trace deps from repo root, not parent lockfile guess
+  outputFileTracingRoot: monorepoRoot,
   ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   typescript: {
     ignoreBuildErrors: true,

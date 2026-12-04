@@ -1,47 +1,70 @@
 import { NextResponse } from "next/server";
-import { getBackendUrl } from "@/lib/backend-url";
+import { buildBffBackendHeaders, readAuthTokenFromCookieHeader } from "@/lib/bff-auth-headers";
+import { fetchBackendJson } from "@/lib/bff-upstream";
 
 export async function POST(req: Request) {
     try {
         const body = await req.json().catch(() => ({}));
-        const headers: Record<string, string> = {
-            "Content-Type": "application/json",
-        };
-        const cookie = req.headers.get("cookie");
-        if (cookie) headers["cookie"] = cookie;
-        if (body?.token) headers["Authorization"] = `Bearer ${body.token}`;
+        const bodyToken = typeof body?.token === "string" ? body.token : "";
+        const cookieToken = readAuthTokenFromCookieHeader(req.headers.get("cookie"));
+        const token = bodyToken.trim() || cookieToken;
+        const headers = buildBffBackendHeaders(req, token);
 
-        const backendRes = await fetch(`${getBackendUrl()}/auth/check`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify(body),
-        });
+        const result = await fetchBackendJson(
+            "/auth/check",
+            {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ ...body, token }),
+            },
+            "api/user/info"
+        );
 
-        const data = await backendRes.json();
-        if (backendRes.ok && data?.fetchEmail) {
+        const data = result.data;
+
+        if (result.ok && data?.fetchEmail) {
             const response = NextResponse.json({
                 user: data.fetchEmail,
                 token: data.token,
                 status: true,
             });
-            if (data.token) {
+            if (typeof data.token === "string" && data.token) {
                 response.cookies.set("access_token", data.token, {
                     path: "/",
                     maxAge: 7 * 24 * 60 * 60,
                     sameSite: "lax",
+                    secure: process.env.NODE_ENV === "production",
                 });
             }
             return response;
         }
 
-        return NextResponse.json({
-            message: data?.message || "Failed to retrieve user information",
-            status: false,
-        }, { status: backendRes.status || 400 });
-    } catch {
-        return NextResponse.json({
-            message: "Unable to connect to authentication server",
-            status: false,
-        }, { status: 502 });
+        const message =
+            (typeof data?.message === "string" && data.message) ||
+            result.fetchError ||
+            "Failed to retrieve user information";
+        const hint = typeof data?.hint === "string" ? data.hint : undefined;
+        const detail =
+            (typeof data?.detail === "string" && data.detail) ||
+            (typeof result.fetchError === "string" ? result.fetchError : undefined);
+
+        const clientStatus =
+            result.status >= 400 && result.status < 600 ? result.status : result.ok ? 400 : result.status;
+
+        return NextResponse.json(
+            { message, hint, detail, status: false },
+            { status: clientStatus }
+        );
+    } catch (err: unknown) {
+        const detail = err instanceof Error ? err.message : "unknown";
+        console.error("[api/user/info] unhandled", detail);
+        return NextResponse.json(
+            {
+                message: "BFF handler error",
+                status: false,
+                detail,
+            },
+            { status: 500 }
+        );
     }
 }
