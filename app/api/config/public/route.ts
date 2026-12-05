@@ -9,7 +9,17 @@ export async function GET() {
             cache: "no-store",
         });
         const data = await backendRes.json();
-        return NextResponse.json(data, { status: backendRes.status });
+        return NextResponse.json(
+            {
+                ...data,
+                maintenance: Boolean(data?.maintenance_mode?.enabled ?? data?.maintenance),
+                maintenance_mode: { enabled: Boolean(data?.maintenance_mode?.enabled ?? data?.maintenance) },
+            },
+            {
+                status: backendRes.status,
+                headers: { "Cache-Control": "no-store, must-revalidate" },
+            }
+        );
     } catch {
         return NextResponse.json(
             {
@@ -19,8 +29,13 @@ export async function GET() {
                 cost_per_request: 0.5,
                 currency: "ETB",
                 free_requests: 200,
+                maintenance: false,
+                maintenance_mode: { enabled: false },
             },
-            { status: 200 }
+            {
+                status: 200,
+                headers: { "Cache-Control": "no-store, must-revalidate" },
+            }
         );
     }
 }

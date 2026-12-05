@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme-context";
+import MaintenanceGate from "@/components/maintenance-gate";
 
 const plusJakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
@@ -129,7 +130,7 @@ export default function RootLayout({
         className="min-h-full flex flex-col bg-white text-slate-900 dark:bg-[#070b10] dark:text-[#f1f5f9] selection:bg-[#10b981]/20 selection:text-[#047857] dark:selection:text-[#34d399] transition-colors">
         <ThemeProvider>
           <Toaster />
-          {children}
+          <MaintenanceGate>{children}</MaintenanceGate>
         </ThemeProvider>
       </body>
     </html>

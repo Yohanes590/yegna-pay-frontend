@@ -14,7 +14,7 @@ function backendOrigin(): string {
 
 async function isMaintenanceActive(): Promise<boolean> {
     try {
-        const response = await fetch(`${backendOrigin()}/api/config/public`, {
+        const response = await fetch(`${backendOrigin()}/api/config/public?t=${Date.now()}`, {
             cache: "no-store",
             headers: { Accept: "application/json" },
         });
@@ -33,6 +33,7 @@ export async function middleware(request: NextRequest) {
         pathname.startsWith("/_next") ||
         pathname.startsWith("/assets") ||
         pathname === "/favicon.ico" ||
+        pathname === "/api/config/public" ||
         pathname === MAINTENANCE_PATH
     ) {
         return NextResponse.next();
@@ -40,7 +41,9 @@ export async function middleware(request: NextRequest) {
 
     const maintenance = await isMaintenanceActive();
     if (!maintenance) {
-        return NextResponse.next();
+        const pass = NextResponse.next();
+        pass.headers.set("Cache-Control", "no-store, must-revalidate");
+        return pass;
     }
 
     if (pathname.startsWith("/api/")) {
@@ -51,13 +54,18 @@ export async function middleware(request: NextRequest) {
                 status: 503,
                 message: "Yegna Pay is under maintenance. Please try again later.",
             },
-            { status: 503 }
+            {
+                status: 503,
+                headers: { "Cache-Control": "no-store, must-revalidate" },
+            }
         );
     }
 
     const url = request.nextUrl.clone();
     url.pathname = MAINTENANCE_PATH;
-    return NextResponse.rewrite(url);
+    const rewritten = NextResponse.rewrite(url);
+    rewritten.headers.set("Cache-Control", "no-store, must-revalidate");
+    return rewritten;
 }
 
 export const config = {
