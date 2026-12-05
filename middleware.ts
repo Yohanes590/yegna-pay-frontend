@@ -34,6 +34,7 @@ export async function middleware(request: NextRequest) {
         pathname.startsWith("/assets") ||
         pathname === "/favicon.ico" ||
         pathname === "/api/config/public" ||
+        pathname === "/api/health" ||
         pathname === MAINTENANCE_PATH
     ) {
         return NextResponse.next();
