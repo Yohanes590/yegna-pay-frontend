@@ -12,6 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ApiKeyField from "./api-key-field";
 import VerificationModeToggle from "@/components/dashboard/verification-mode-toggle";
+import ReceiverAccountsEditor, {
+    rowsFromProject,
+    serializeReceiverAccounts,
+    type ReceiverAccountRow,
+} from "@/components/dashboard/receiver-accounts-editor";
 
 function getLocalDateString(): string {
     const now = new Date();
@@ -29,7 +34,7 @@ export default function ProjectCreationRender() {
     const [projectDiscription, setDisc] = useState<string>("");
     const [expiresDate, setExpiresDate] = useState<string>(() => getLocalDateString());
     const [paymentReceiverName, setPaymentReceiverName] = useState<string>("");
-    const [receiverAccount, setReceiverAccount] = useState<string>("");
+    const [accountRows, setAccountRows] = useState<ReceiverAccountRow[]>(() => rowsFromProject());
     const [tolerancePlus, setTolerancePlus] = useState<string>("");
     const [toleranceMinus, setToleranceMinus] = useState<string>("");
     const [detailVerification, setDetailVerification] = useState<boolean>(true);
@@ -49,8 +54,9 @@ export default function ProjectCreationRender() {
             toast.error("Payment receiver name is required.");
             return;
         }
-        if (receiverAccount.replace(/\D/g, "").length < 4) {
-            toast.error("Receiver account number is required (at least 4 digits).");
+        const receiver_accounts = serializeReceiverAccounts(accountRows);
+        if (receiver_accounts.some((row) => row.account_number.length < 4)) {
+            toast.error("Each receiver account needs at least 4 digits.");
             return;
         }
         if (detailVerification && !expiresDate) {
@@ -90,7 +96,7 @@ export default function ProjectCreationRender() {
                     date_expire: expiresDate,
                     transaction_start_date: expiresDate,
                     receiver_name: paymentReceiverName.trim(),
-                    receiver_account_number: receiverAccount.replace(/\D/g, ""),
+                    receiver_accounts,
                     amount_tolerance_plus: tolerancePlus.trim() === "" ? null : Number(tolerancePlus),
                     amount_tolerance_minus: toleranceMinus.trim() === "" ? null : Number(toleranceMinus),
                     detail_verification: detailVerification,
@@ -159,19 +165,9 @@ export default function ProjectCreationRender() {
                                     required
                                 />
                             </div>
-                            <div className="sm:col-span-2">
-                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
-                                    Receiver Account Number
-                                </label>
-                                <Input
-                                    value={receiverAccount}
-                                    onChange={(e) => setReceiverAccount(e.target.value)}
-                                    placeholder="e.g. 013201568261800"
-                                    className="h-9 font-mono"
-                                    required
-                                />
-                            </div>
                         </div>
+
+                        <ReceiverAccountsEditor rows={accountRows} onChange={setAccountRows} />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>

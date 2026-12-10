@@ -58,6 +58,7 @@ model Projects {
   before_expires String?
   receiver_name String?
   receiver_account_number String?
+  receiver_accounts Json?
   amount_tolerance_plus Int?
   amount_tolerance_minus Int?
   detail_verification Boolean @default(true)

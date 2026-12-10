@@ -14,6 +14,11 @@ import {
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 import VerificationModeToggle from "@/components/dashboard/verification-mode-toggle";
+import ReceiverAccountsEditor, {
+    rowsFromProject,
+    serializeReceiverAccounts,
+    type ReceiverAccountRow,
+} from "@/components/dashboard/receiver-accounts-editor";
 
 function toDateInputValue(raw?: string | null): string {
     if (!raw || /^\d+[mh]$/i.test(raw.trim())) return "";
@@ -26,7 +31,7 @@ export default function DashboardSettings({ project }: { project: any }) {
     const [webhookUrl, setWebhookUrl] = useState(project?.call_back_url || "");
     const [projectDescription, setProjectDescription] = useState(project?.project_description || "");
     const [receiverName, setReceiverName] = useState(project?.receiver_name || "");
-    const [receiverAccount, setReceiverAccount] = useState(project?.receiver_account_number || "");
+    const [accountRows, setAccountRows] = useState<ReceiverAccountRow[]>(() => rowsFromProject(project));
     const [tolerancePlus, setTolerancePlus] = useState(
         project?.amount_tolerance_plus != null ? String(project.amount_tolerance_plus) : ""
     );
@@ -54,9 +59,9 @@ export default function DashboardSettings({ project }: { project: any }) {
         if (!receiverName.trim()) {
             return toast.error("Receiver account name is required.");
         }
-        const accountDigits = receiverAccount.replace(/\D/g, "");
-        if (accountDigits.length < 4) {
-            return toast.error("Receiver account number is required (at least 4 digits).");
+        const receiver_accounts = serializeReceiverAccounts(accountRows);
+        if (receiver_accounts.some((row) => row.account_number.length < 4)) {
+            return toast.error("Each receiver account needs at least 4 digits.");
         }
         const plusRaw = tolerancePlus.trim();
         const minusRaw = toleranceMinus.trim();
@@ -74,7 +79,7 @@ export default function DashboardSettings({ project }: { project: any }) {
                 call_back_url: webhookUrl,
                 project_description: projectDescription,
                 receiver_name: receiverName.trim(),
-                receiver_account_number: accountDigits,
+                receiver_accounts,
                 amount_tolerance_plus: plusRaw === "" ? null : Number(plusRaw),
                 amount_tolerance_minus: minusRaw === "" ? null : Number(minusRaw),
                 before_expires: acceptPaymentsAfter,
@@ -160,22 +165,9 @@ export default function DashboardSettings({ project }: { project: any }) {
                                     required
                                 />
                             </div>
-                            <div className="sm:col-span-2">
-                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
-                                    Receiver Account Number
-                                </label>
-                                <Input
-                                    value={receiverAccount}
-                                    onChange={(e) => setReceiverAccount(e.target.value)}
-                                    className="h-9 font-mono"
-                                    placeholder="e.g. 013201568261800"
-                                    required
-                                />
-                                <p className="text-[11px] text-[#64748b] dark:text-[#94a3b8] mt-1">
-                                    Used on receipts like <span className="font-mono">name-last4</span> (e.g. natan-1800) when the plain name does not match.
-                                </p>
-                            </div>
                         </div>
+
+                        <ReceiverAccountsEditor rows={accountRows} onChange={setAccountRows} />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
