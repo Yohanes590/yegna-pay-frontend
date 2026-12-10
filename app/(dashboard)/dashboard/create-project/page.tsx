@@ -29,6 +29,9 @@ export default function ProjectCreationRender() {
     const [projectDiscription, setDisc] = useState<string>("");
     const [expiresDate, setExpiresDate] = useState<string>(() => getLocalDateString());
     const [paymentReceiverName, setPaymentReceiverName] = useState<string>("");
+    const [receiverAccount, setReceiverAccount] = useState<string>("");
+    const [tolerancePlus, setTolerancePlus] = useState<string>("");
+    const [toleranceMinus, setToleranceMinus] = useState<string>("");
     const [detailVerification, setDetailVerification] = useState<boolean>(true);
 
     useEffect(() => {
@@ -42,8 +45,16 @@ export default function ProjectCreationRender() {
             toast.error("Please fill in project name and description.");
             return;
         }
-        if (detailVerification && (!paymentReceiverName || !expiresDate)) {
-            toast.error("Detailed verification requires payment receiver name and eligibility start date.");
+        if (!paymentReceiverName.trim()) {
+            toast.error("Payment receiver name is required.");
+            return;
+        }
+        if (receiverAccount.replace(/\D/g, "").length < 4) {
+            toast.error("Receiver account number is required (at least 4 digits).");
+            return;
+        }
+        if (detailVerification && !expiresDate) {
+            toast.error("Detailed verification requires an eligibility start date.");
             return;
         }
 
@@ -78,7 +89,10 @@ export default function ProjectCreationRender() {
                     discription: projectDiscription,
                     date_expire: expiresDate,
                     transaction_start_date: expiresDate,
-                    receiver_name: paymentReceiverName,
+                    receiver_name: paymentReceiverName.trim(),
+                    receiver_account_number: receiverAccount.replace(/\D/g, ""),
+                    amount_tolerance_plus: tolerancePlus.trim() === "" ? null : Number(tolerancePlus),
+                    amount_tolerance_minus: toleranceMinus.trim() === "" ? null : Number(toleranceMinus),
                     detail_verification: detailVerification,
                 })
             });
@@ -136,16 +150,56 @@ export default function ProjectCreationRender() {
                             <div>
                                 <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
                                     Payment Receiver Name
-                                    {!detailVerification && (
-                                        <span className="text-[#94a3b8] font-normal normal-case"> (optional in payment-only mode)</span>
-                                    )}
                                 </label>
                                 <Input
                                     value={paymentReceiverName}
                                     onChange={(e) => setPaymentReceiverName(e.target.value)}
                                     placeholder="e.g. Yegna Merchant LLC"
                                     className="h-9"
-                                    required={detailVerification}
+                                    required
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Receiver Account Number
+                                </label>
+                                <Input
+                                    value={receiverAccount}
+                                    onChange={(e) => setReceiverAccount(e.target.value)}
+                                    placeholder="e.g. 013201568261800"
+                                    className="h-9 font-mono"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Allowed birr plus (ETB)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    value={tolerancePlus}
+                                    onChange={(e) => setTolerancePlus(e.target.value)}
+                                    className="h-9"
+                                    placeholder="Blank = exact amount"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Allowed birr minus (ETB)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    value={toleranceMinus}
+                                    onChange={(e) => setToleranceMinus(e.target.value)}
+                                    className="h-9"
+                                    placeholder="Blank = exact amount"
                                 />
                             </div>
                         </div>

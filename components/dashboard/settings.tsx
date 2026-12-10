@@ -26,6 +26,13 @@ export default function DashboardSettings({ project }: { project: any }) {
     const [webhookUrl, setWebhookUrl] = useState(project?.call_back_url || "");
     const [projectDescription, setProjectDescription] = useState(project?.project_description || "");
     const [receiverName, setReceiverName] = useState(project?.receiver_name || "");
+    const [receiverAccount, setReceiverAccount] = useState(project?.receiver_account_number || "");
+    const [tolerancePlus, setTolerancePlus] = useState(
+        project?.amount_tolerance_plus != null ? String(project.amount_tolerance_plus) : ""
+    );
+    const [toleranceMinus, setToleranceMinus] = useState(
+        project?.amount_tolerance_minus != null ? String(project.amount_tolerance_minus) : ""
+    );
     const [acceptPaymentsAfter, setAcceptPaymentsAfter] = useState(() => toDateInputValue(project?.before_expires));
     const [detailVerification, setDetailVerification] = useState<boolean>(
         project?.detail_verification !== false
@@ -44,8 +51,20 @@ export default function DashboardSettings({ project }: { project: any }) {
         if (!projectName || !projectDescription) {
             return toast.error("Please fill in project name and description.");
         }
-        if (detailVerification && !receiverName) {
-            return toast.error("Receiver name is required when detailed verification is enabled.");
+        if (!receiverName.trim()) {
+            return toast.error("Receiver account name is required.");
+        }
+        const accountDigits = receiverAccount.replace(/\D/g, "");
+        if (accountDigits.length < 4) {
+            return toast.error("Receiver account number is required (at least 4 digits).");
+        }
+        const plusRaw = tolerancePlus.trim();
+        const minusRaw = toleranceMinus.trim();
+        if (plusRaw && (!/^\d+$/.test(plusRaw) || Number(plusRaw) < 0)) {
+            return toast.error("Birr plus tolerance must be a whole number 0 or greater.");
+        }
+        if (minusRaw && (!/^\d+$/.test(minusRaw) || Number(minusRaw) < 0)) {
+            return toast.error("Birr minus tolerance must be a whole number 0 or greater.");
         }
 
         setSaveLoading(true);
@@ -54,7 +73,10 @@ export default function DashboardSettings({ project }: { project: any }) {
                 project_name: projectName,
                 call_back_url: webhookUrl,
                 project_description: projectDescription,
-                receiver_name: receiverName,
+                receiver_name: receiverName.trim(),
+                receiver_account_number: accountDigits,
+                amount_tolerance_plus: plusRaw === "" ? null : Number(plusRaw),
+                amount_tolerance_minus: minusRaw === "" ? null : Number(minusRaw),
                 before_expires: acceptPaymentsAfter,
                 detail_verification: detailVerification,
                 api_sec_key: project?.api_sec_key,
@@ -131,7 +153,64 @@ export default function DashboardSettings({ project }: { project: any }) {
                             </div>
                             <div>
                                 <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">Receiver Account Name</label>
-                                <Input value={receiverName} onChange={(e) => setReceiverName(e.target.value)} className="h-9" />
+                                <Input
+                                    value={receiverName}
+                                    onChange={(e) => setReceiverName(e.target.value)}
+                                    className="h-9"
+                                    required
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Receiver Account Number
+                                </label>
+                                <Input
+                                    value={receiverAccount}
+                                    onChange={(e) => setReceiverAccount(e.target.value)}
+                                    className="h-9 font-mono"
+                                    placeholder="e.g. 013201568261800"
+                                    required
+                                />
+                                <p className="text-[11px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                                    Used on receipts like <span className="font-mono">name-last4</span> (e.g. natan-1800) when the plain name does not match.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Allowed birr plus (ETB)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    value={tolerancePlus}
+                                    onChange={(e) => setTolerancePlus(e.target.value)}
+                                    className="h-9"
+                                    placeholder="Blank = exact amount"
+                                />
+                                <p className="text-[11px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                                    Customer may pay up to this much above <span className="font-mono">price_amount</span>.
+                                </p>
+                            </div>
+                            <div>
+                                <label className="text-[11px] font-bold text-[#475569] dark:text-[#94a3b8] uppercase block mb-1">
+                                    Allowed birr minus (ETB)
+                                </label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    value={toleranceMinus}
+                                    onChange={(e) => setToleranceMinus(e.target.value)}
+                                    className="h-9"
+                                    placeholder="Blank = exact amount"
+                                />
+                                <p className="text-[11px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                                    Customer may pay up to this much below <span className="font-mono">price_amount</span>.
+                                </p>
                             </div>
                         </div>
 

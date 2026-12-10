@@ -27,7 +27,7 @@ export default function VerificationModeToggle({
                     <p className="text-xs text-[#64748b] dark:text-[#94a3b8] leading-relaxed max-w-md">
                         {enabled
                             ? "Match receiver name, amount, eligibility date, and block duplicate transaction IDs."
-                            : "Validate receipt on allowed bank domains, match price_amount to the receipt amount, and block duplicates — no receiver name or eligibility date."}
+                            : "Match receipt amount (with your birr tolerance if set), verify receiver name using account fallback, and block duplicates — no eligibility date check."}
                     </p>
                 </div>
                 <button
