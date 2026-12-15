@@ -2,28 +2,22 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Calendar, Clock, ChevronRight } from "lucide-react";
-import { BLOG_POSTS } from "../blog";
+import { BLOG_POSTS, resolvePostSlug } from "../blog";
 import ArticleContent from "./article-content";
 
 interface Props {
     params: Promise<{ slug: string }>;
 }
 
-const getSlug = (title: string) =>
-    title
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-");
-
 export async function generateStaticParams() {
     return BLOG_POSTS.map((post) => ({
-        slug: getSlug(post.title),
+        slug: resolvePostSlug(post),
     }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const post = BLOG_POSTS.find((p) => getSlug(p.title) === slug);
+    const post = BLOG_POSTS.find((p) => resolvePostSlug(p) === slug);
 
     if (!post) return {};
 
@@ -56,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetails({ params }: Props) {
     const { slug } = await params;
-    const post = BLOG_POSTS.find((p) => getSlug(p.title) === slug);
+    const post = BLOG_POSTS.find((p) => resolvePostSlug(p) === slug);
 
     if (!post) {
         notFound();
@@ -105,7 +99,7 @@ export default async function BlogDetails({ params }: Props) {
                         </div>
                         <div className="hidden sm:block text-right">
                             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-500/90 bg-emerald-500/5 px-2.5 py-1 rounded-full border border-emerald-500/10">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live Update
+                                Product engineering
                             </span>
                         </div>
                     </div>

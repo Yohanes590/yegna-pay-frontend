@@ -1,217 +1,167 @@
+export function getPostSlug(title: string): string {
+    return title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .trim();
+}
+
 export const BLOG_POSTS = [
     {
         id: 1,
-        title: "We Just Launched Yegna Pay: A Developer-First Payment Gateway for Ethiopia",
-        description: "Today marks the official launch of Yegna Pay — a modern API-first payment verification system built for Ethiopian developers and startups.",
-
-        excerpt: "Yegna Pay officially launches as a developer-first payment infrastructure designed to simplify payment integration, transaction verification, and secure fintech development in Ethiopia.",
-
+        slug: "verify-cbe-awash-boa-receipts-with-yegna-pay",
+        title: "Verify CBE, Awash, and BOA Receipts with Yegna Pay",
+        description:
+            "How merchants confirm real bank transfers in Ethiopia using receipt URLs, payment-only verification, and unified checks across supported banks.",
+        excerpt:
+            "Yegna Pay connects your checkout to Ethiopian banking reality: paste or submit a receipt link, we validate payer, receiver, amount, and status against CBE, Awash, or BOA—without asking customers to re-enter data you already have on the receipt.",
         contentPreview: [
-            "Yegna Pay officially launches as a new developer-focused payment infrastructure built for Ethiopia’s growing digital ecosystem.",
-            "It provides a modern API-first system that helps developers verify transactions, manage payments, and integrate secure fintech workflows.",
-            "The platform removes traditional payment integration complexity and replaces it with clean developer-friendly APIs.",
-            "This launch introduces a new era of simplified, scalable, and secure payment infrastructure for Ethiopian developers."
+            "When a customer pays via Commercial Bank of Ethiopia (CBE), Awash, or Bank of Abyssinia (BOA), your app usually receives a receipt URL or reference—not a card network authorization. Yegna Pay is built for that flow: you send the receipt (and optional metadata), and our API runs the bank-appropriate verification path.",
+            "Each project in the merchant dashboard defines what must match: expected amount, tolerance in birr, receiver display name, and one or more receiver account numbers per bank. Payment-only mode verifies that money moved to your account at the stated amount, which is ideal when the receipt does not expose a reliable receiver name.",
+            "Detailed verification still applies when you need stricter checks—for example matching a project short name on the receipt against your configured receiver label, including common suffix patterns merchants see on CBE statements.",
+            "Successful verification returns a normalized transaction record you can store, show in the dashboard, and forward to your own systems via webhooks. Failed checks return explicit reasons (amount mismatch, wrong account, duplicate receipt, bank unreachable) so support teams can act without guessing.",
         ],
-
         highlights: [
-            "Official launch of Yegna Pay payment infrastructure",
-            "Developer-first API designed for Ethiopian fintech ecosystem",
-            "Simplified payment verification and transaction handling",
-            "Built for scalability, security, and modern applications"
+            "CBE, Awash, and BOA receipt verification from a single API",
+            "Payment-only vs detailed receiver-name matching per project",
+            "Normalized success and failure payloads for your database",
+            "Merchant dashboard visibility into verification outcomes",
         ],
-
-        category: "Announcement",
-        tags: ["Yegna Pay", "Launch", "Fintech", "Ethiopia", "Payments"],
-        date: "Jun 16, 2026",
-        readingTime: "6 min read",
+        category: "API",
+        tags: ["CBE", "Awash", "BOA", "Verification", "Ethiopia"],
+        date: "Dec 2, 2025",
+        readingTime: "7 min read",
     },
-
     {
         id: 2,
-        title: "Inside Yegna Pay: How Our 6-Layer Payment Verification System Works",
-        description: "A deep technical breakdown of Yegna Pay’s multi-layer verification engine designed to prevent fraud and ensure secure transactions.",
-
-        excerpt: "Yegna Pay uses a 6-layer verification engine that ensures every transaction is validated, secure, and protected from duplication, fraud, and replay attacks.",
-
+        slug: "stop-duplicate-receipts-same-cbe-url-twice",
+        title: "Stop Duplicate Receipts: Same CBE URL Twice",
+        description:
+            "How Yegna Pay rejects a receipt link that was already used to settle a transaction, protecting merchants from double-spend and support churn.",
+        excerpt:
+            "A receipt URL is effectively a claim ticket. If two checkouts submit the same CBE link, only the first verified settlement should win—Yegna Pay enforces that with a receipt guard tied to your project and payer context.",
         contentPreview: [
-            "Every transaction processed through Yegna Pay goes through a strict 6-layer verification pipeline.",
-            "The system includes duplicate transaction detection using hashing and unique transaction identifiers.",
-            "Payment authenticity is verified through structured validation of payer, receiver, and amount consistency.",
-            "Time-based verification ensures protection against replay attacks and delayed fraudulent requests."
+            "Duplicate submission is common in the field: a buyer retries checkout, a support agent re-pastes an old receipt, or a script replays a saved URL. Without server-side deduplication, you can mark two orders paid for one transfer.",
+            "Yegna Pay tracks verified receipt identifiers per project. When a receipt has already been consumed for a successful verification, a second attempt is flagged as duplicate rather than creating another settled payment.",
+            "The guard runs as part of the standard create-transaction pipeline, so you do not need a separate idempotency service for receipt links—though you should still use idempotency keys on your side for order creation.",
+            "Admin payment logs and the merchant API both surface duplicate status, which makes reconciliation and chargeback conversations straightforward: the ledger shows one settlement and a blocked replay.",
         ],
-
         highlights: [
-            "6-layer transaction verification system",
-            "Advanced duplicate detection using hashing",
-            "Fraud prevention and secure validation layers",
-            "Real-time transaction processing engine"
+            "Receipt-level deduplication on successful verification",
+            "Duplicate status visible in logs and API responses",
+            "Works alongside your own checkout idempotency keys",
+            "Reduces false “paid” states on repeated receipt URLs",
         ],
-
-        category: "API",
-        tags: ["Security", "API", "Verification", "Fraud Protection", "Fintech"],
-        date: "Jun 16, 2026",
-        readingTime: "8 min read",
+        category: "Security",
+        tags: ["Duplicates", "CBE", "Fraud", "Idempotency"],
+        date: "Dec 5, 2025",
+        readingTime: "5 min read",
     },
-
     {
         id: 3,
-        title: "Why Ethiopia Needs a Developer-Friendly Payment Infrastructure",
-        description: "An analysis of the current fintech ecosystem in Ethiopia and how Yegna Pay addresses integration challenges.",
-
-        excerpt: "Ethiopian developers face significant challenges when building payment-enabled applications due to fragmented systems and limited API infrastructure.",
-
+        slug: "birr-tolerance-and-receiver-account-matching",
+        title: "Birr Tolerance and Receiver Account Matching",
+        description:
+            "Configure plus/minus birr slack on expected amounts and fall back to receiver account numbers when display names on receipts do not match exactly.",
+        excerpt:
+            "Receipts rarely match your catalog to the cent, and receiver labels on statements vary. Yegna Pay lets you set birr tolerance and validate against account numbers when name matching would otherwise fail.",
         contentPreview: [
-            "Most payment systems available today are not designed with developers in mind, making integration slow and complex.",
-            "Developers often face inconsistent APIs, poor documentation, and limited automation support.",
-            "Yegna Pay introduces a unified API-first infrastructure that simplifies payment integration for modern applications.",
-            "The goal is to empower Ethiopian developers with tools similar to global platforms like Stripe."
+            "Merchants often see small differences between quoted prices and transferred amounts—rounding, fees absorbed by the buyer, or promotional totals. In project settings you define an allowed plus/minus tolerance in birr around the expected payment amount.",
+            "Receiver names on bank receipts are not stable identifiers. A project might show as “natan” on marketing screens but “natan-1800” or “natan-1800.” on the receipt. Yegna Pay applies a two-step name match against your configured receiver label before treating the payment as failed for name reasons.",
+            "When name matching is inconclusive, verification can use the receiver account number you configure—so funds that clearly landed in your CBE account still verify even if the printed name is truncated or bank-formatted.",
+            "Together, tolerance and account fallback reduce false negatives without turning off security: wrong account or amount outside tolerance still fails closed.",
         ],
-
         highlights: [
-            "Solving fragmented payment infrastructure in Ethiopia",
-            "Developer-first API design approach",
-            "Simplified integration for modern applications",
-            "Bridging fintech gaps in African digital economy"
+            "Configurable birr plus/minus tolerance per project",
+            "Two-step receiver display name matching",
+            "Account number fallback when names differ on receipts",
+            "Fails closed on wrong account or out-of-tolerance amounts",
         ],
-
-        category: "Fintech",
-        tags: ["Payments", "Ethiopia", "Infrastructure", "API", "Developer Tools"],
-        date: "Jun 15, 2026",
-        readingTime: "7 min read",
+        category: "Guides",
+        tags: ["Birr", "Tolerance", "Receiver", "Configuration"],
+        date: "Dec 8, 2025",
+        readingTime: "6 min read",
     },
-
     {
         id: 4,
-        title: "Getting Started with Yegna Pay API: Authentication, Keys, and First Request",
-        description: "A complete beginner guide to integrating Yegna Pay API into your application with authentication and transaction flow.",
-
-        excerpt: "Learn how to authenticate with Yegna Pay, generate API keys, and successfully send your first transaction verification request.",
-
+        slug: "multiple-receiver-accounts-per-bank",
+        title: "Multiple Receiver Accounts per Bank",
+        description:
+            "Add several CBE, Awash, or BOA settlement accounts on one project and let verification match the account that actually received the transfer.",
+        excerpt:
+            "One storefront often settles to more than one account—operations, escrow, or regional ledgers. Yegna Pay stores a list of receiver accounts per bank and matches the receipt against the right row.",
         contentPreview: [
-            "To start using Yegna Pay, developers generate a secure API key from the dashboard.",
-            "Authentication is handled using Bearer token authorization for all API requests.",
-            "Developers send transaction data including ID, amount, and metadata for verification.",
-            "The system responds in real-time with structured JSON verification results."
+            "The merchant dashboard exposes a bank selector (CBE, Awash, BOA) and lets you add multiple receiver account rows per project. Each row includes the account number and optional label you use internally.",
+            "At verification time the engine compares the receipt’s destination against any configured account for that bank, not only a single legacy field. That removes the need to spin up duplicate API projects just to accept payments into another account.",
+            "Receiver matching logic is bank-scoped: a CBE receipt is evaluated against your CBE account list, Awash against Awash, and so on. This keeps configuration honest when you operate across institutions.",
+            "Existing projects continue to work: a single receiver account migrates forward as the first entry in the list while new accounts are additive in settings.",
         ],
-
         highlights: [
-            "Simple API authentication system",
-            "Secure API key generation process",
-            "Fast integration workflow for developers",
-            "Real-time transaction verification response"
+            "Multiple accounts per bank on one Yegna Pay project",
+            "Bank-scoped matching during verification",
+            "Configured from the merchant workspace settings UI",
+            "Backward compatible with single-account projects",
         ],
-
         category: "Guides",
-        tags: ["API", "Integration", "Authentication", "Developer"],
-        date: "Jun 15, 2026",
-        readingTime: "6 min read",
+        tags: ["Multi-account", "CBE", "Awash", "BOA", "Merchants"],
+        date: "Dec 10, 2025",
+        readingTime: "5 min read",
     },
-
     {
         id: 5,
-        title: "How Yegna Pay Protects Against Fraud Using Idempotency and Transaction Hashing",
-        description: "A deep dive into the security mechanisms that prevent duplicate transactions and fraud in Yegna Pay.",
-
-        excerpt: "Yegna Pay uses idempotency keys, hashing, and validation layers to ensure every transaction is processed only once and remains secure.",
-
+        slug: "webhooks-and-checkout-idempotency",
+        title: "Webhooks and Checkout Idempotency",
+        description:
+            "Deliver verified payment events to your backend reliably and design checkout so retries do not create duplicate orders.",
+        excerpt:
+            "After verification succeeds, your system should learn about it once and exactly once from your perspective. Webhooks plus client-side idempotency keys are the pair we recommend.",
         contentPreview: [
-            "Idempotency keys ensure that repeated requests do not result in duplicate payments.",
-            "Each transaction is assigned a unique hash for verification and tracking.",
-            "The system cross-checks incoming requests against previous transaction logs.",
-            "This prevents accidental double charges and malicious replay attacks."
+            "Yegna Pay can notify your server when a transaction reaches a terminal state you care about—typically verified success or a hard failure you want to automate around. Configure webhook URLs and secrets in the merchant dashboard and validate signatures on ingest.",
+            "Webhooks are at-least-once in practice: your endpoint should be idempotent on a stable transaction or receipt identifier, updating order state only when the event advances the lifecycle.",
+            "On checkout, generate an idempotency key per cart or payment attempt before calling Yegna Pay. Retries with the same key should not create parallel verification jobs for the same business intent.",
+            "Combine webhooks with polling the transaction status API when you need a synchronous UX: show “verifying” until either the webhook fires or the status endpoint reports settlement.",
         ],
-
         highlights: [
-            "Idempotency-based payment protection",
-            "Transaction hashing for uniqueness",
-            "Replay attack prevention system",
-            "Secure request validation pipeline"
+            "Signed webhook payloads for server-side automation",
+            "Idempotent webhook handlers on your side",
+            "Idempotency keys for create/verify calls",
+            "Status API for polling when webhooks are delayed",
         ],
-
-        category: "Security",
-        tags: ["Security", "Fraud Prevention", "API", "Payments"],
-        date: "Jun 14, 2026",
-        readingTime: "7 min read",
-    },
-
-    {
-        id: 6,
-        title: "Secure Webhooks in Yegna Pay: Preventing Replay Attacks and API Abuse",
-        description: "Learn how Yegna Pay secures webhook delivery using signatures, timestamps, and retry-safe architecture.",
-
-        excerpt: "Webhooks in Yegna Pay are secured using cryptographic signatures and timestamp validation to prevent tampering and replay attacks.",
-
-        contentPreview: [
-            "Each webhook request is signed using a secure secret key.",
-            "Timestamps ensure that old or replayed requests are automatically rejected.",
-            "Webhook retries are handled safely without duplicating transactions.",
-            "Developers can verify webhook authenticity on their backend easily."
-        ],
-
-        highlights: [
-            "Signed webhook verification system",
-            "Replay attack protection for events",
-            "Secure retry-safe delivery mechanism",
-            "Developer-friendly webhook validation"
-        ],
-
-        category: "Security",
-        tags: ["Webhooks", "Security", "API", "Backend"],
-        date: "Jun 14, 2026",
+        category: "API",
+        tags: ["Webhooks", "Idempotency", "Integration"],
+        date: "Dec 12, 2025",
         readingTime: "6 min read",
     },
-
     {
-        id: 7,
-        title: "Building Reliable Payment Systems in Africa: Lessons from Yegna Pay",
-        description: "Engineering insights from building scalable fintech infrastructure in environments with unstable networks.",
-
-        excerpt: "Building Yegna Pay required solving real-world challenges like network instability, delayed payments, and inconsistent banking APIs.",
-
+        id: 6,
+        slug: "live-health-monitoring-in-the-admin-console",
+        title: "Live Health Monitoring in the Admin Console",
+        description:
+            "How the Yegna Pay admin dashboard streams API and web health over Server-Sent Events when long-lived WebSockets are blocked by proxies.",
+        excerpt:
+            "Operations teams need a live signal when verification latency spikes or an edge proxy stops forwarding upgrades. The admin console uses SSE streams for dashboard and web monitoring so “Reconnecting” is the exception, not the norm.",
         contentPreview: [
-            "African fintech systems must handle unreliable network conditions.",
-            "We designed Yegna Pay with retry-safe and resilient architecture.",
-            "All transactions are designed to be safely reprocessed without duplication.",
-            "System reliability is prioritized over raw speed."
+            "Many deployments terminate TLS at Traefik or another reverse proxy. In some configurations, WebSocket upgrades are dropped or buffered, which made classic live sockets flaky for internal monitoring.",
+            "The admin app now subscribes to Server-Sent Events endpoints on the merchant API—health and dashboard streams—that push heartbeat and metric snapshots over a simple HTTP connection proxies handle well.",
+            "Web monitoring surfaces reachability and timing; the command dashboard shows aggregate activity suitable for on-call review. When the stream drops, the client reconnects with backoff instead of leaving operators on a frozen panel.",
+            "Merchants still use the public API and merchant dashboard; this article is for teams running the Yegna Pay admin console against production or staging infrastructure.",
         ],
-
         highlights: [
-            "Resilient fintech architecture",
-            "Designed for unstable network conditions",
-            "Safe retry and recovery systems",
-            "Africa-focused payment engineering"
+            "SSE-first live updates in the admin UI",
+            "Works through common reverse-proxy setups",
+            "Automatic reconnect on stream interruption",
+            "Separate health and dashboard stream channels",
         ],
-
         category: "Fintech",
-        tags: ["Payments", "Africa", "Infrastructure", "Reliability"],
-        date: "Jun 13, 2026",
-        readingTime: "8 min read",
+        tags: ["Admin", "SSE", "Monitoring", "Operations"],
+        date: "Dec 14, 2025",
+        readingTime: "4 min read",
     },
+] as const;
 
-    {
-        id: 8,
-        title: "The Future of Payment APIs in Africa: Where Yegna Pay Fits In",
-        description: "A forward-looking vision of how developer-first payment systems will shape Africa’s fintech ecosystem.",
+export type BlogPost = (typeof BLOG_POSTS)[number];
 
-        excerpt: "Payment APIs are evolving rapidly in Africa, and Yegna Pay aims to become part of the next generation of developer-first fintech infrastructure.",
-
-        contentPreview: [
-            "Africa’s fintech ecosystem is rapidly moving toward API-first systems.",
-            "Developers need simpler, faster, and more secure payment tools.",
-            "Yegna Pay is designed to support this shift toward developer infrastructure.",
-            "The future of payments will be programmable, secure, and API-driven."
-        ],
-
-        highlights: [
-            "Future of African fintech APIs",
-            "Developer-first payment evolution",
-            "Programmable payment infrastructure",
-            "Next-gen API-driven financial systems"
-        ],
-
-        category: "Fintech",
-        tags: ["Future", "Payments", "Africa", "API", "Innovation"],
-        date: "Jun 12, 2026",
-        readingTime: "7 min read",
-    }
-];
+export function resolvePostSlug(post: { slug?: string; title: string }): string {
+    return post.slug?.trim() ? post.slug : getPostSlug(post.title);
+}

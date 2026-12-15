@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Calendar, Clock, ArrowUpRight, Inbox } from "lucide-react";
+import { resolvePostSlug } from "./blog";
 
 const CATEGORIES = ["All", "API", "Security", "Guides", "Fintech"];
 
 interface BlogPost {
     id: number;
+    slug?: string;
     title: string;
     description: string;
     category: string;
@@ -22,13 +24,6 @@ interface BlogCollectionClientProps {
 export default function BlogCollectionClient({ initialPosts }: BlogCollectionClientProps) {
     const [activeCategory, setActiveCategory] = useState("All");
     const [searchQuery, setSearchQuery] = useState("");
-
-    // Matches dynamic parameter routing systems across build lifecycles
-    const getSlug = (title: string) =>
-        title
-            .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, "")
-            .replace(/\s+/g, "-");
 
     // Filtering Pipeline Execution
     const filteredPosts = initialPosts.filter((post) => {
@@ -92,7 +87,7 @@ export default function BlogCollectionClient({ initialPosts }: BlogCollectionCli
                         {filteredPosts.map((post) => (
                             <Link
                                 key={post.id}
-                                href={`/blog/${getSlug(post.title)}`}
+                                href={`/blog/${resolvePostSlug(post)}`}
                                 className="group relative flex flex-col justify-between p-6 rounded-2xl bg-slate-900/30 backdrop-blur-md border border-slate-800/60 hover:border-slate-700/60 hover:bg-slate-900/50 transition-all duration-200 shadow-xl overflow-hidden cursor-pointer"
                             >
                                 <div>
