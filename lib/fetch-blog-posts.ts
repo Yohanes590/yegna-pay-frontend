@@ -1,4 +1,5 @@
 import type { BlogPost } from "@/app/blog/blog";
+import { getBackendUrl, getPublicBackendUrl } from "@/lib/backend-url";
 
 function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
     if (raw.published === false) return null;
@@ -20,16 +21,54 @@ function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
     };
 }
 
+function parsePostsPayload(data: unknown): BlogPost[] {
+    if (!data || typeof data !== "object") return [];
+    const posts = (data as { posts?: unknown[] }).posts;
+    if (!Array.isArray(posts)) return [];
+    return posts
+        .map((row) => (row && typeof row === "object" ? normalizeApiPost(row as Record<string, unknown>) : null))
+        .filter((p): p is BlogPost => p !== null);
+}
+
+async function fetchUrl(url: string): Promise<BlogPost[]> {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return parsePostsPayload(data);
+}
+
+function siteOrigin(): string | null {
+    const app = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+    if (app) return app;
+    const vercel = (process.env.VERCEL_URL || "").trim();
+    if (vercel) return `https://${vercel}`;
+    return null;
+}
+
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
-    try {
-        const { getBackendUrl } = await import("@/lib/backend-url");
-        const base = getBackendUrl();
-        const res = await fetch(`${base}/api/config/blog`, { next: { revalidate: 120 } });
-        if (!res.ok) return [];
-        const data = (await res.json()) as { posts?: Record<string, unknown>[] };
-        if (!Array.isArray(data.posts)) return [];
-        return data.posts.map((row) => normalizeApiPost(row)).filter((p): p is BlogPost => p !== null);
-    } catch {
-        return [];
+    const attempts: string[] = [];
+
+    const origin = siteOrigin();
+    if (origin) {
+        attempts.push(`${origin}/api/blog`);
     }
+
+    try {
+        attempts.push(`${getBackendUrl()}/api/config/blog`);
+    } catch (error) {
+        console.error("[fetchBlogPosts] getBackendUrl:", error);
+    }
+
+    attempts.push(`${getPublicBackendUrl()}/api/config/blog`);
+
+    for (const url of [...new Set(attempts)]) {
+        try {
+            const posts = await fetchUrl(url);
+            if (posts.length > 0) return posts;
+        } catch (error) {
+            console.error("[fetchBlogPosts] failed", url, error);
+        }
+    }
+
+    return [];
 }

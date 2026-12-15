@@ -3,6 +3,9 @@ import NavigationBarRender from "@/components/landing-page/nav-bar";
 import BlogCollectionClient from "./blog-collection-client";
 import { fetchBlogPosts } from "@/lib/fetch-blog-posts";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
     title: "The Yegna Pay Blog | Developer-First Fintech Insights",
     description: "Deep dives into payment infrastructure, secure API architecture, and scalable fintech solutions engineered for modern development teams in Ethiopia.",
