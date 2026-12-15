@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import NavigationBarRender from "@/components/landing-page/nav-bar";
 import BlogCollectionClient from "./blog-collection-client";
-import { BLOG_POSTS } from "./blog";
+import { fetchBlogPosts } from "@/lib/fetch-blog-posts";
 
 // High-end metadata configuration for search engine optimization indexing
 export const metadata: Metadata = {
@@ -24,7 +24,8 @@ export const metadata: Metadata = {
     },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+    const posts = await fetchBlogPosts();
     return (
         <>
             <NavigationBarRender />
@@ -48,7 +49,7 @@ export default function BlogPage() {
                 </header>
 
                 {/* Hydrating our interactive collection wrapper with raw static array */}
-                <BlogCollectionClient initialPosts={BLOG_POSTS} />
+                <BlogCollectionClient initialPosts={posts} />
 
                 {/* Minimalist Footing */}
                 <footer className="border-t border-slate-800 bg-[#020617] py-8 text-center text-xs font-medium text-slate-600 relative z-10">

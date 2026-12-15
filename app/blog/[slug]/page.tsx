@@ -2,22 +2,27 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Calendar, Clock, ChevronRight } from "lucide-react";
-import { BLOG_POSTS, resolvePostSlug } from "../blog";
+import { resolvePostSlug } from "../blog";
+import { fetchBlogPosts } from "@/lib/fetch-blog-posts";
 import ArticleContent from "./article-content";
 
 interface Props {
     params: Promise<{ slug: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateStaticParams() {
-    return BLOG_POSTS.map((post) => ({
+    const posts = await fetchBlogPosts();
+    return posts.map((post) => ({
         slug: resolvePostSlug(post),
     }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const post = BLOG_POSTS.find((p) => resolvePostSlug(p) === slug);
+    const posts = await fetchBlogPosts();
+    const post = posts.find((p) => resolvePostSlug(p) === slug);
 
     if (!post) return {};
 
@@ -50,7 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetails({ params }: Props) {
     const { slug } = await params;
-    const post = BLOG_POSTS.find((p) => resolvePostSlug(p) === slug);
+    const posts = await fetchBlogPosts();
+    const post = posts.find((p) => resolvePostSlug(p) === slug);
 
     if (!post) {
         notFound();
