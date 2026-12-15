@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Newspaper } from "lucide-react";
 import AgentDownloadButton from "@/components/agent-download-button";
 
 export default function HeroSectionRender() {
@@ -56,6 +56,14 @@ export default function HeroSectionRender() {
                         >
                             <BookOpen size={16} className="text-[#059669] dark:text-[#34d399]" />
                             <span>API Documentation</span>
+                        </Link>
+
+                        <Link
+                            href="/blog"
+                            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-white/60 hover:bg-white/80 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] text-slate-900 dark:text-[#f1f5f9] font-medium text-sm border border-slate-300/80 dark:border-white/[0.12] backdrop-blur-md transition-colors"
+                        >
+                            <Newspaper size={16} className="text-[#059669] dark:text-[#34d399]" />
+                            <span>Read blogs</span>
                         </Link>
 
                         <AgentDownloadButton className="h-12 px-7" label="Agent Download" />

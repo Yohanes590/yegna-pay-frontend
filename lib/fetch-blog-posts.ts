@@ -1,8 +1,7 @@
-import { getBackendUrl } from "@/lib/backend-url";
-import { BLOG_POSTS } from "@/app/blog/blog";
 import type { BlogPost } from "@/app/blog/blog";
 
 function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
+    if (raw.published === false) return null;
     if (typeof raw.title !== "string" || !raw.title.trim()) return null;
     const id = typeof raw.id === "number" ? raw.id : Number(raw.id) || Date.now();
     const slug = typeof raw.slug === "string" && raw.slug.trim() ? raw.slug.trim() : undefined;
@@ -18,19 +17,19 @@ function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
         tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
         date: String(raw.date || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })),
         readingTime: String(raw.readingTime || "5 min read"),
-    } as BlogPost;
+    };
 }
 
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
     try {
+        const { getBackendUrl } = await import("@/lib/backend-url");
         const base = getBackendUrl();
         const res = await fetch(`${base}/api/config/blog`, { next: { revalidate: 120 } });
-        if (!res.ok) return [...BLOG_POSTS];
+        if (!res.ok) return [];
         const data = (await res.json()) as { posts?: Record<string, unknown>[] };
-        if (!Array.isArray(data.posts) || data.posts.length === 0) return [...BLOG_POSTS];
-        const parsed = data.posts.map((row) => normalizeApiPost(row)).filter((p): p is BlogPost => p !== null);
-        return parsed.length > 0 ? parsed : [...BLOG_POSTS];
+        if (!Array.isArray(data.posts)) return [];
+        return data.posts.map((row) => normalizeApiPost(row)).filter((p): p is BlogPost => p !== null);
     } catch {
-        return [...BLOG_POSTS];
+        return [];
     }
 }

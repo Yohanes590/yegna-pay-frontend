@@ -3,7 +3,6 @@ import NavigationBarRender from "@/components/landing-page/nav-bar";
 import BlogCollectionClient from "./blog-collection-client";
 import { fetchBlogPosts } from "@/lib/fetch-blog-posts";
 
-// High-end metadata configuration for search engine optimization indexing
 export const metadata: Metadata = {
     title: "The Yegna Pay Blog | Developer-First Fintech Insights",
     description: "Deep dives into payment infrastructure, secure API architecture, and scalable fintech solutions engineered for modern development teams in Ethiopia.",
@@ -29,31 +28,31 @@ export default async function BlogPage() {
     return (
         <>
             <NavigationBarRender />
-            <div className="min-h-screen bg-[#020617] text-slate-300 font-sans antialiased selection:bg-emerald-500/20 relative overflow-hidden">
+            <div className="min-h-screen text-slate-300 font-sans antialiased selection:bg-emerald-500/25 relative overflow-hidden bg-[#030712]">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(16,185,129,0.18),transparent)] pointer-events-none" />
+                <div className="absolute top-1/3 -left-32 w-96 h-96 rounded-full bg-teal-500/10 blur-[100px] pointer-events-none" />
+                <div className="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-emerald-600/10 blur-[120px] pointer-events-none" />
 
-                {/* Smooth atmospheric backdrop ambient elements */}
-                <div className="absolute top-0 left-1/4 w-[500px] h-[400px] rounded-full bg-emerald-500/5 blur-[120px] pointer-events-none" />
-                <div className="absolute top-[30%] right-10 w-[600px] h-[500px] rounded-full bg-emerald-600/5 blur-[150px] pointer-events-none" />
-
-                {/* Hero / Header Section */}
-                <header className="max-w-4xl mx-auto text-center pt-32 pb-16 px-6 relative z-10">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium text-emerald-400 mb-4 tracking-tight">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Engineering Changelogs & Insights
+                <header className="max-w-4xl mx-auto text-center pt-32 pb-12 px-6 relative z-10">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-xl text-xs font-medium text-emerald-300 mb-6">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
+                        Published from admin
                     </div>
                     <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-6">
-                        The Yegna Pay <span className="bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent">Blog</span>
+                        Yegna Pay{" "}
+                        <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-200 bg-clip-text text-transparent">
+                            Blog
+                        </span>
                     </h1>
                     <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                        Technical articles, architectural case studies, and payment infrastructure guides written straight from our core engineering team.
+                        Product updates, verification guides, and infrastructure notes for teams building on Ethiopian bank transfers.
                     </p>
                 </header>
 
-                {/* Hydrating our interactive collection wrapper with raw static array */}
                 <BlogCollectionClient initialPosts={posts} />
 
-                {/* Minimalist Footing */}
-                <footer className="border-t border-slate-800 bg-[#020617] py-8 text-center text-xs font-medium text-slate-600 relative z-10">
-                    <p>© 2026 Yegna Pay Inc. All software parameters reserved.</p>
+                <footer className="border-t border-white/10 bg-black/20 backdrop-blur-md py-8 text-center text-xs font-medium text-slate-600 relative z-10">
+                    <p>© 2026 Yegna Pay Inc.</p>
                 </footer>
             </div>
         </>

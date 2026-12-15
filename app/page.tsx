@@ -7,6 +7,7 @@ import DeveloperExperience from "@/components/landing-page/developer-experience"
 import SecurityAndDocs from "@/components/landing-page/security-and-docs";
 import FeaturesAndPricing from "@/components/landing-page/features-and-pricing";
 import ContactSection from "@/components/landing-page/contact-section";
+import LandingBlogSection from "@/components/landing-page/landing-blog-section";
 import LongFooter from "@/components/landing-page/footer";
 
 export default function Home() {
@@ -20,6 +21,7 @@ export default function Home() {
       <DeveloperExperience />
       <SecurityAndDocs />
       <FeaturesAndPricing />
+      <LandingBlogSection />
       <ContactSection />
       <LongFooter />
     </main>
