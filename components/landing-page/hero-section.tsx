@@ -41,32 +41,37 @@ export default function HeroSectionRender() {
                         matching and duplicate replay protection.
                     </p>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                    <div className="flex flex-col gap-3 pt-2 max-w-xl">
                         <Link
                             href="/sign-up"
-                            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-[#059669] hover:bg-[#047857] dark:hover:bg-[#10b981] text-white font-semibold text-sm transition-colors shadow-lg shadow-[#059669]/20"
+                            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 h-12 px-8 rounded-xl bg-[#059669] hover:bg-[#047857] dark:hover:bg-[#10b981] text-white font-semibold text-sm transition-colors shadow-lg shadow-emerald-600/25"
                         >
                             <span>Get Started</span>
                             <ArrowRight size={16} />
                         </Link>
 
-                        <Link
-                            href="/documentation"
-                            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-white/90 hover:bg-white dark:bg-[#0c1219]/80 dark:hover:bg-[#111923] text-slate-900 dark:text-[#f1f5f9] dark:hover:text-white font-medium text-sm border border-slate-300 dark:border-white/[0.14] backdrop-blur-sm transition-colors"
-                        >
-                            <BookOpen size={16} className="text-[#059669] dark:text-[#34d399]" />
-                            <span>API Documentation</span>
-                        </Link>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <Link
+                                href="/documentation"
+                                className="inline-flex flex-1 min-w-[9.5rem] items-center justify-center gap-2 h-11 px-4 rounded-xl border border-slate-300/90 dark:border-white/15 bg-white/75 dark:bg-white/[0.07] backdrop-blur-md text-slate-900 dark:text-slate-100 font-medium text-sm shadow-sm hover:bg-white dark:hover:bg-white/[0.11] transition-colors"
+                            >
+                                <BookOpen size={16} className="text-[#059669] dark:text-[#34d399] shrink-0" />
+                                <span className="whitespace-nowrap">API docs</span>
+                            </Link>
 
-                        <Link
-                            href="/blog"
-                            className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-lg bg-white/60 hover:bg-white/80 dark:bg-white/[0.05] dark:hover:bg-white/[0.09] text-slate-900 dark:text-[#f1f5f9] font-medium text-sm border border-slate-300/80 dark:border-white/[0.12] backdrop-blur-md transition-colors"
-                        >
-                            <Newspaper size={16} className="text-[#059669] dark:text-[#34d399]" />
-                            <span>Read blogs</span>
-                        </Link>
+                            <Link
+                                href="/blog"
+                                className="inline-flex flex-1 min-w-[9.5rem] items-center justify-center gap-2 h-11 px-4 rounded-xl border border-slate-300/90 dark:border-white/15 bg-white/75 dark:bg-white/[0.07] backdrop-blur-md text-slate-900 dark:text-slate-100 font-medium text-sm shadow-sm hover:bg-white dark:hover:bg-white/[0.11] transition-colors"
+                            >
+                                <Newspaper size={16} className="text-[#059669] dark:text-[#34d399] shrink-0" />
+                                <span className="whitespace-nowrap">Read blog</span>
+                            </Link>
 
-                        <AgentDownloadButton className="h-12 px-7" label="Agent Download" />
+                            <AgentDownloadButton
+                                className="flex-1 min-w-[9.5rem] h-11 px-4 rounded-xl border-slate-300/90 dark:border-white/15 bg-white/75 dark:bg-white/[0.07] backdrop-blur-md font-medium shadow-sm hover:bg-white dark:hover:bg-white/[0.11]"
+                                label="Agent download"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
