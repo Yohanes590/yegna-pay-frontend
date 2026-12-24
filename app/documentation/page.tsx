@@ -7,6 +7,7 @@ import ThemeToggle from "@/components/theme-toggle";
 import AgentDownloadButton from "@/components/agent-download-button";
 import DocsSidebar from "./docs-sidebar";
 import DocsSections from "./docs-sections";
+import BrandLogo from "@/components/brand-logo";
 
 export default function DocumentationPage() {
     const [activeSection, setActiveSection] = useState("introduction");
@@ -37,7 +38,7 @@ export default function DocumentationPage() {
                     </Link>
                     <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
                     <span className="font-semibold text-slate-950 dark:text-white flex items-center gap-2 font-sans text-sm">
-                        <span className="px-2 py-0.5 rounded bg-[#059669] text-white font-mono text-xs font-bold">YP</span>
+                        <BrandLogo size={26} showWordmark={false} href={null} className="gap-0" />
                         API Documentation
                     </span>
                 </div>

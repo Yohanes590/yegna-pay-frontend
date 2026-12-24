@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme-context";
 import MaintenanceGate from "@/components/maintenance-gate";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 
 const plusJakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
@@ -105,9 +106,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
+    icon: [{ url: BRAND_LOGO_SRC, type: "image/png" }],
+    shortcut: BRAND_LOGO_SRC,
+    apple: BRAND_LOGO_SRC,
   },
 };
 

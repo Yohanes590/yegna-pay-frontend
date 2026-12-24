@@ -19,6 +19,7 @@ export async function GET() {
         /* env missing on this deployment */
     }
     bases.add(getPublicBackendUrl());
+    bases.add("https://apiyegna.yonas.cloud");
 
     let lastStatus = 502;
     for (const base of bases) {

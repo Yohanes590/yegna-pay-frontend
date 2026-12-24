@@ -31,10 +31,20 @@ export default async function BlogPage() {
     return (
         <>
             <NavigationBarRender />
-            <div className="min-h-screen text-slate-300 font-sans antialiased selection:bg-emerald-500/25 relative overflow-hidden bg-[#030712]">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(16,185,129,0.18),transparent)] pointer-events-none" />
-                <div className="absolute top-1/3 -left-32 w-96 h-96 rounded-full bg-teal-500/10 blur-[100px] pointer-events-none" />
-                <div className="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-emerald-600/10 blur-[120px] pointer-events-none" />
+            <div className="min-h-screen text-slate-300 font-sans antialiased selection:bg-emerald-500/25 relative bg-[#030712]">
+                <div
+                    aria-hidden
+                    className="pointer-events-none fixed inset-0 z-0 bg-cover bg-no-repeat"
+                    style={{
+                        backgroundImage: "url('/blog/cinematic-bg.webp')",
+                        backgroundPosition: "center 68%",
+                    }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(3,7,18,0.18)_0%,rgba(3,7,18,0.34)_42%,rgba(3,7,18,0.62)_100%)]"
+                />
+                <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,rgba(3,7,18,0.28),transparent_70%)]" />
 
                 <header className="max-w-4xl mx-auto text-center pt-32 pb-12 px-6 relative z-10">
                     <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-xl text-xs font-medium text-emerald-300 mb-6">

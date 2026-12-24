@@ -2,7 +2,9 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 import Cookies from "js-cookie";
 import { toast } from "sonner";
 import {
@@ -89,9 +91,13 @@ export default function SideNavRender() {
                 {/* Brand Header */}
                 <div className="p-4 border-b border-[#f1f5f9] dark:border-[#1e293b] flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#064e3b] dark:bg-[#059669] flex items-center justify-center text-white font-black text-sm shadow-xs">
-                            Y
-                        </div>
+                        <Image
+                            src={BRAND_LOGO_SRC}
+                            alt="Yegna Pay"
+                            width={32}
+                            height={32}
+                            className="h-8 w-8 object-contain shrink-0"
+                        />
                         <div>
                             <span className="font-extrabold text-sm text-[#0f172a] dark:text-[#f8fafc] tracking-tight block">
                                 Yegna<span className="text-[#059669] dark:text-[#34d399]">Pay</span>

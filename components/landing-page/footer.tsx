@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import BrandLogo from "@/components/brand-logo";
 
 export default function LongFooter() {
   const [eatTime, setEatTime] = useState<string>("");
@@ -31,14 +32,7 @@ export default function LongFooter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-200 dark:border-white/[0.07]">
           {/* Brand */}
           <div className="lg:col-span-5 space-y-5">
-            <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-7 h-7 rounded-lg bg-[#059669] flex items-center justify-center text-white font-mono font-bold text-xs">
-                YP
-              </div>
-              <span className="font-sans font-bold text-base tracking-tight text-slate-950 dark:text-white">
-                Yegna Pay
-              </span>
-            </Link>
+            <BrandLogo size={30} wordmarkClassName="text-slate-950 dark:text-white [&_span_span]:text-[#059669] dark:[&_span_span]:text-[#34d399]" />
 
             <p className="text-sm text-slate-600 dark:text-[#94a3b8] max-w-sm leading-relaxed">
               Automated Ethiopian bank payment verification API for Commercial Bank of Ethiopia, Awash Bank, and Bank of Abyssinia.

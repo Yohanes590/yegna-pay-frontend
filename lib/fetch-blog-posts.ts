@@ -1,11 +1,23 @@
 import type { BlogPost } from "@/app/blog/blog";
 import { getBackendUrl, getPublicBackendUrl } from "@/lib/backend-url";
 
+function stablePostId(rawId: unknown, fallback: string): number {
+    if (typeof rawId === "number" && Number.isFinite(rawId)) return rawId;
+    const text = String(rawId ?? fallback).trim();
+    const numeric = Number(text);
+    if (text && Number.isFinite(numeric)) return numeric;
+    let hash = 0;
+    for (let i = 0; i < text.length; i += 1) {
+        hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+    }
+    return hash || 1;
+}
+
 function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
     if (raw.published === false) return null;
     if (typeof raw.title !== "string" || !raw.title.trim()) return null;
-    const id = typeof raw.id === "number" ? raw.id : Number(raw.id) || Date.now();
     const slug = typeof raw.slug === "string" && raw.slug.trim() ? raw.slug.trim() : undefined;
+    const id = stablePostId(raw.id, slug || raw.title);
     return {
         id,
         ...(slug ? { slug } : {}),
@@ -60,6 +72,7 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
     }
 
     attempts.push(`${getPublicBackendUrl()}/api/config/blog`);
+    attempts.push("https://apiyegna.yonas.cloud/api/config/blog");
 
     for (const url of [...new Set(attempts)]) {
         try {

@@ -1,20 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { ShieldCheck, Terminal, Cpu } from "lucide-react";
+import BrandLogo from "@/components/brand-logo";
 export default function AuthSidePanel({ subtitle }: { subtitle: string }) {
 
   return (
     <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center p-12 border-r border-slate-200 dark:border-white/[0.07] bg-slate-50 dark:bg-[#090e15]">
       <div className="relative z-10 max-w-md space-y-8">
-        <Link href="/" className="inline-flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-[#059669] flex items-center justify-center text-white font-mono text-xs font-bold">
-            YP
-          </div>
-          <span className="font-sans text-lg font-bold text-slate-950 dark:text-white tracking-tight">
-            Yegna Pay
-          </span>
-        </Link>
+        <BrandLogo size={36} wordmarkClassName="text-lg text-slate-950 dark:text-white" />
 
         <div className="space-y-3">
           <h2 className="font-sans text-3xl font-bold text-slate-950 dark:text-white leading-tight tracking-tight">

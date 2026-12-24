@@ -10,6 +10,8 @@ import { resolveProfileDisplay } from "@/lib/user-profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/theme-toggle";
+import Image from "next/image";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
 
 export default function TopSideNav() {
     const { user } = useUserData();
@@ -129,7 +131,13 @@ export default function TopSideNav() {
                         <div className="space-y-4">
                             <div className="flex items-center justify-between pb-3 border-b border-[#f1f5f9] dark:border-[#1e293b]">
                                 <div className="flex items-center gap-2">
-                                    <div className="w-7 h-7 rounded bg-[#064e3b] text-white flex items-center justify-center font-bold text-xs">Y</div>
+                                    <Image
+                                        src={BRAND_LOGO_SRC}
+                                        alt="Yegna Pay"
+                                        width={28}
+                                        height={28}
+                                        className="h-7 w-7 object-contain"
+                                    />
                                     <span className="font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Yegna Pay</span>
                                 </div>
                                 <button onClick={() => setMobileOpen(false)} className="p-1 rounded text-[#64748b]">

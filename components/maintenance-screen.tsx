@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { BRAND_LOGO_SRC } from "@/lib/brand";
+
 export default function MaintenanceScreen() {
     return (
         <main className="fixed inset-0 z-[9999] flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#060a10] text-[#f1f5f9]">
@@ -15,9 +18,13 @@ export default function MaintenanceScreen() {
             />
 
             <div className="relative z-10 mx-auto w-full max-w-xl px-6 text-center">
-                <div className="mx-auto mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#10b981] text-lg font-bold tracking-tight text-[#022c22] shadow-[0_0_40px_rgba(16,185,129,0.35)]">
-                    YP
-                </div>
+                <Image
+                    src={BRAND_LOGO_SRC}
+                    alt="Yegna Pay"
+                    width={72}
+                    height={72}
+                    className="mx-auto mb-8 h-[72px] w-[72px] object-contain drop-shadow-[0_0_32px_rgba(16,185,129,0.35)]"
+                />
                 <p className="mb-3 text-[11px] font-semibold tracking-[0.28em] text-[#34d399] uppercase">
                     Scheduled maintenance
                 </p>

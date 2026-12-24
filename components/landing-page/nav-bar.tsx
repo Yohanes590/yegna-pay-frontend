@@ -7,6 +7,7 @@ import ThemeToggle from "@/components/theme-toggle";
 import MobileNavDrawer from "./mobile-nav-drawer";
 import { productItems, developerItems } from "./nav-data";
 import AgentDownloadButton from "@/components/agent-download-button";
+import BrandLogo from "@/components/brand-logo";
 
 export default function NavigationBarRender() {
     const [scrolled, setScrolled] = useState(false);
@@ -91,14 +92,7 @@ export default function NavigationBarRender() {
             }`}
         >
             <div className="max-w-7xl mx-auto h-16 px-5 sm:px-8 flex items-center justify-between gap-6">
-                <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-                    <div className="w-8 h-8 rounded-md bg-[#059669] dark:bg-[#064e3b] border border-[#059669] dark:border-[#10b981]/40 flex items-center justify-center transition-colors">
-                        <span className="font-mono text-xs font-bold text-white dark:text-[#34d399] tracking-tight">YP</span>
-                    </div>
-                    <span className="font-sans font-bold text-base tracking-tight text-slate-900 dark:text-white">
-                        Yegna<span className="text-[#059669] dark:text-[#34d399]">Pay</span>
-                    </span>
-                </Link>
+                <BrandLogo size={34} className="shrink-0 group" />
 
                 <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
                     {renderDropdown("product", "Product", productItems)}

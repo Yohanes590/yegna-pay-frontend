@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import { toast } from "sonner";
 import { Github, Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 import AuthSidePanel from "@/components/auth/auth-side-panel";
+import BrandLogo from "@/components/brand-logo";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
@@ -78,6 +79,9 @@ export default function SignInPage() {
 
             <div className="flex-1 flex items-center justify-center p-6 sm:p-12 relative z-10">
                 <div className="w-full max-w-md space-y-7 bg-slate-50/80 dark:bg-[#0c1219] p-7 sm:p-9 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-sm dark:shadow-none">
+                    <div className="lg:hidden flex justify-center pb-2">
+                        <BrandLogo size={36} />
+                    </div>
                     <div>
                         <span className="font-mono text-[11px] uppercase tracking-widest text-[#059669] dark:text-[#34d399] font-semibold">
                             Merchant Access
