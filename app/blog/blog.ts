@@ -9,6 +9,7 @@ export function getPostSlug(title: string): string {
 
 export type BlogPost = {
     id: number;
+    rawId?: string;
     slug?: string;
     title: string;
     description: string;
@@ -19,6 +20,8 @@ export type BlogPost = {
     tags: string[];
     date: string;
     readingTime: string;
+    imageUrl?: string;
+    imageKey?: string;
 };
 
 /** Published posts come from the merchant API (`/api/config/blog`). */

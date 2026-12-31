@@ -13,13 +13,70 @@ function stablePostId(rawId: unknown, fallback: string): number {
     return hash || 1;
 }
 
+const BACKEND_BLOG_IMAGE_PREFIX = "/api/config/blog/image/";
+const FRONTEND_BLOG_IMAGE_PREFIX = "/api/blog/image/";
+const SAFE_IMAGE_KEY_RE = /^blog\/([a-zA-Z0-9._-]{1,180})$/;
+
+function resolveBlogImageUrl(rawUrl: unknown, rawKey: unknown): string | undefined {
+    if (typeof rawUrl === "string") {
+        const trimmed = rawUrl.trim();
+        if (trimmed && trimmed.length <= 2048 && !/\s/.test(trimmed)) {
+            if (trimmed.startsWith(BACKEND_BLOG_IMAGE_PREFIX)) {
+                return `${FRONTEND_BLOG_IMAGE_PREFIX}${trimmed.slice(BACKEND_BLOG_IMAGE_PREFIX.length)}`;
+            }
+            if (trimmed.startsWith(FRONTEND_BLOG_IMAGE_PREFIX)) {
+                return trimmed;
+            }
+            if (trimmed.startsWith("/api/")) {
+                return trimmed;
+            }
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                    if (
+                        parsed.pathname.startsWith(BACKEND_BLOG_IMAGE_PREFIX) &&
+                        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+                    ) {
+                        return `${FRONTEND_BLOG_IMAGE_PREFIX}${parsed.pathname.slice(BACKEND_BLOG_IMAGE_PREFIX.length)}`;
+                    }
+                    return parsed.toString();
+                }
+            } catch {
+                // Ignore invalid URL and fall back to imageKey if available
+            }
+        }
+    }
+
+    if (typeof rawKey === "string") {
+        const match = SAFE_IMAGE_KEY_RE.exec(rawKey.trim());
+        if (match?.[1]) {
+            return `${FRONTEND_BLOG_IMAGE_PREFIX}${encodeURIComponent(match[1])}`;
+        }
+    }
+
+    return undefined;
+}
+
 function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
     if (raw.published === false) return null;
     if (typeof raw.title !== "string" || !raw.title.trim()) return null;
     const slug = typeof raw.slug === "string" && raw.slug.trim() ? raw.slug.trim() : undefined;
+    const rawId =
+        typeof raw.id === "string" && raw.id.trim()
+            ? raw.id.trim()
+            : typeof raw.id === "number" && Number.isFinite(raw.id)
+              ? String(raw.id)
+              : undefined;
     const id = stablePostId(raw.id, slug || raw.title);
+    const imageKey =
+        typeof raw.imageKey === "string" && SAFE_IMAGE_KEY_RE.test(raw.imageKey.trim())
+            ? raw.imageKey.trim()
+            : undefined;
+    const imageUrl = resolveBlogImageUrl(raw.imageUrl, imageKey);
+
     return {
         id,
+        ...(rawId ? { rawId } : {}),
         ...(slug ? { slug } : {}),
         title: raw.title,
         description: String(raw.description || ""),
@@ -30,6 +87,8 @@ function normalizeApiPost(raw: Record<string, unknown>): BlogPost | null {
         tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
         date: String(raw.date || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })),
         readingTime: String(raw.readingTime || "5 min read"),
+        ...(imageUrl ? { imageUrl } : {}),
+        ...(imageKey ? { imageKey } : {}),
     };
 }
 

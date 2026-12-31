@@ -8,6 +8,7 @@ import { resolvePostSlug } from "./blog";
 
 interface BlogPost {
     id: number;
+    rawId?: string;
     slug?: string;
     title: string;
     description: string;
@@ -16,6 +17,7 @@ interface BlogPost {
     category: string;
     date: string;
     readingTime: string;
+    imageUrl?: string;
 }
 
 type StorySize = "large" | "wide" | "compact";
@@ -267,6 +269,8 @@ function FeaturedStory({
 }) {
     const href = `/blog/${resolvePostSlug(post)}`;
     const summary = storySummary(post);
+    const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
+    const hasImage = Boolean(post.imageUrl?.trim()) && failedImageSrc !== post.imageUrl;
 
     return (
         <motion.div
@@ -276,7 +280,11 @@ function FeaturedStory({
         >
             <Link
                 href={href}
-                className="group relative grid overflow-hidden rounded-[2rem] border border-white/10 bg-[#071018]/80 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-all duration-500 hover:border-emerald-400/30 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]"
+                className={`group relative grid overflow-hidden rounded-[2rem] border border-white/10 bg-[#071018]/80 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-all duration-500 hover:border-emerald-400/30 ${
+                    hasImage
+                        ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.85fr)]"
+                        : "lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]"
+                }`}
             >
                 <div className="relative flex flex-col justify-between p-6 sm:p-8 lg:p-10">
                     <div
@@ -319,35 +327,55 @@ function FeaturedStory({
                     </div>
                 </div>
 
-                <div className="relative hidden overflow-hidden border-l border-white/10 bg-[radial-gradient(circle_at_30%_20%,rgba(52,211,153,0.28),transparent_42%),linear-gradient(165deg,#083226_0%,#071018_58%,#041016_100%)] lg:block">
-                    <div
-                        aria-hidden
-                        className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:28px_28px]"
-                    />
-                    <div className="relative flex h-full min-h-[340px] flex-col justify-between p-8">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-emerald-200/70">{eyebrow}</p>
-                        <div className="relative mx-auto w-full max-w-[11.5rem]">
-                            <p className="absolute -left-2 -top-8 font-mono text-7xl font-semibold tracking-tight text-white/10">01</p>
-                            <div className="rounded-2xl border border-white/10 bg-black/25 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md">
-                                <div className="mb-3 flex items-center justify-between">
-                                    <span className="h-2 w-10 rounded-full bg-emerald-300/40" />
-                                    <BadgeCheck size={16} className="text-emerald-300" />
-                                </div>
-                                <div className="space-y-2">
-                                    <div className="h-2 rounded-full bg-white/15" />
-                                    <div className="h-2 w-4/5 rounded-full bg-white/10" />
-                                    <div className="h-2 w-2/3 rounded-full bg-white/10" />
-                                </div>
-                                <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
-                                    Verified transfer
+                {hasImage ? (
+                    <div className="relative order-first aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#040914] lg:order-last lg:aspect-auto lg:min-h-[340px] lg:border-b-0 lg:border-l">
+                        <img
+                            src={post.imageUrl}
+                            alt={`${post.title} cover image`}
+                            width={1280}
+                            height={720}
+                            fetchPriority="high"
+                            loading="eager"
+                            decoding="async"
+                            onError={() => setFailedImageSrc(post.imageUrl ?? null)}
+                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] lg:absolute lg:inset-0"
+                        />
+                        <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071018]/60 via-transparent to-transparent"
+                        />
+                    </div>
+                ) : (
+                    <div className="relative hidden overflow-hidden border-l border-white/10 bg-[radial-gradient(circle_at_30%_20%,rgba(52,211,153,0.28),transparent_42%),linear-gradient(165deg,#083226_0%,#071018_58%,#041016_100%)] lg:block">
+                        <div
+                            aria-hidden
+                            className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:28px_28px]"
+                        />
+                        <div className="relative flex h-full min-h-[340px] flex-col justify-between p-8">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-emerald-200/70">{eyebrow}</p>
+                            <div className="relative mx-auto w-full max-w-[11.5rem]">
+                                <p className="absolute -left-2 -top-8 font-mono text-7xl font-semibold tracking-tight text-white/10">01</p>
+                                <div className="rounded-2xl border border-white/10 bg-black/25 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur-md">
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <span className="h-2 w-10 rounded-full bg-emerald-300/40" />
+                                        <BadgeCheck size={16} className="text-emerald-300" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="h-2 rounded-full bg-white/15" />
+                                        <div className="h-2 w-4/5 rounded-full bg-white/10" />
+                                        <div className="h-2 w-2/3 rounded-full bg-white/10" />
+                                    </div>
+                                    <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
+                                        Verified transfer
+                                    </div>
                                 </div>
                             </div>
+                            <p className="max-w-[13rem] text-sm leading-relaxed text-emerald-100/70">
+                                {caption}
+                            </p>
                         </div>
-                        <p className="max-w-[13rem] text-sm leading-relaxed text-emerald-100/70">
-                            {caption}
-                        </p>
                     </div>
-                </div>
+                )}
             </Link>
         </motion.div>
     );
@@ -367,6 +395,9 @@ function StoryTile({
     const href = `/blog/${resolvePostSlug(post)}`;
     const summary = storySummary(post);
     const number = String(index + 2).padStart(2, "0");
+    const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
+    const hasImage = Boolean(post.imageUrl?.trim()) && failedImageSrc !== post.imageUrl;
+
     const spanClass =
         size === "large"
             ? "md:col-span-2 lg:col-span-2 lg:row-span-2 min-h-[280px] lg:min-h-[420px]"
@@ -391,7 +422,41 @@ function StoryTile({
                     aria-hidden
                     className="absolute inset-y-0 left-0 w-[3px] origin-top scale-y-0 bg-gradient-to-b from-emerald-300 via-teal-300 to-transparent transition-transform duration-300 group-hover:scale-y-100"
                 />
-                {size === "wide" ? (
+                {hasImage && size === "wide" ? (
+                    <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#040914] sm:aspect-auto sm:w-64 sm:border-b-0 sm:border-r md:w-72">
+                        <img
+                            src={post.imageUrl}
+                            alt={`${post.title} cover image`}
+                            width={1200}
+                            height={675}
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setFailedImageSrc(post.imageUrl ?? null)}
+                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                        <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071018]/45 via-transparent to-transparent"
+                        />
+                    </div>
+                ) : hasImage ? (
+                    <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#040914]">
+                        <img
+                            src={post.imageUrl}
+                            alt={`${post.title} cover image`}
+                            width={1200}
+                            height={675}
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setFailedImageSrc(post.imageUrl ?? null)}
+                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                        <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071018]/45 via-transparent to-transparent"
+                        />
+                    </div>
+                ) : size === "wide" ? (
                     <div className="flex items-end justify-between gap-4 border-b border-white/10 px-6 py-5 sm:w-44 sm:flex-col sm:items-start sm:justify-between sm:border-b-0 sm:border-r">
                         <span className="font-mono text-4xl font-semibold tracking-tight text-white/15 transition-colors group-hover:text-emerald-300/40">
                             {number}
@@ -401,7 +466,7 @@ function StoryTile({
                 ) : null}
 
                 <div className={`relative flex flex-1 flex-col ${size === "large" ? "p-7 sm:p-8" : "justify-between p-6"}`}>
-                    {size !== "wide" ? (
+                    {size !== "wide" || hasImage ? (
                         <div className="mb-5 flex items-start justify-between gap-3">
                             <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/90">
                                 {post.category}

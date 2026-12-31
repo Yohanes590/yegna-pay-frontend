@@ -22,7 +22,7 @@ import { resolvePostSlug, type BlogPost } from "../blog";
 
 type ReaderPost = Pick<
     BlogPost,
-    "title" | "description" | "excerpt" | "contentPreview" | "highlights" | "category" | "tags" | "date" | "readingTime"
+    "title" | "description" | "excerpt" | "contentPreview" | "highlights" | "category" | "tags" | "date" | "readingTime" | "imageUrl"
 > & { slug?: string };
 
 type ChapterBlock = { kind: "p" | "li"; text: string };
@@ -116,10 +116,13 @@ export default function ArticleReader({
     const [checked, setChecked] = useState<Record<number, boolean>>({});
     const [seen, setSeen] = useState<Record<string, boolean>>({});
     const [mounted, setMounted] = useState(false);
+    const [failedBannerSrc, setFailedBannerSrc] = useState<string | null>(null);
 
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    const showBanner = Boolean(post.imageUrl?.trim()) && failedBannerSrc !== post.imageUrl;
 
     const storageKey = `yp-blog-progress:${slug}`;
 
@@ -311,9 +314,32 @@ export default function ArticleReader({
                         <span className="truncate text-slate-400">{post.title}</span>
                     </nav>
 
-                    <header className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-emerald-500/15 via-white/[0.04] to-cyan-500/10 p-6 sm:p-10">
+                    <header
+                        className={`relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-emerald-500/15 via-white/[0.04] to-cyan-500/10 ${
+                            showBanner ? "" : "p-6 sm:p-10"
+                        }`}
+                    >
                         <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-emerald-400/20 blur-3xl" />
-                        <div className="relative space-y-5">
+                        {showBanner ? (
+                            <figure className="relative aspect-[16/10] max-h-[460px] w-full overflow-hidden border-b border-white/10 bg-[#040914] sm:aspect-[16/9] lg:aspect-[21/9]">
+                                <img
+                                    src={post.imageUrl}
+                                    alt={post.title}
+                                    width={1600}
+                                    height={900}
+                                    fetchPriority="high"
+                                    loading="eager"
+                                    decoding="async"
+                                    onError={() => setFailedBannerSrc(post.imageUrl ?? null)}
+                                    className="h-full w-full object-cover object-center"
+                                />
+                                <div
+                                    aria-hidden
+                                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#030712]/70 to-transparent"
+                                />
+                            </figure>
+                        ) : null}
+                        <div className={`relative space-y-5 ${showBanner ? "p-6 sm:p-10" : ""}`}>
                             <div className="flex flex-wrap items-center gap-3">
                                 <span className="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                                     {post.category}

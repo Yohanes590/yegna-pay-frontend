@@ -18,15 +18,27 @@ export async function generateStaticParams() {
     }));
 }
 
+function findPostByIdentifier(posts: Awaited<ReturnType<typeof fetchBlogPosts>>, identifier: string) {
+    return posts.findIndex(
+        (p) => resolvePostSlug(p) === identifier || p.rawId === identifier || String(p.id) === identifier
+    );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const posts = await fetchBlogPosts();
-    const post = posts.find((p) => resolvePostSlug(p) === slug);
+    const index = findPostByIdentifier(posts, slug);
+    const post = index >= 0 ? posts[index] : undefined;
 
     if (!post) return {};
 
     const siteUrl = "https://yegnapay.com";
-    const articleUrl = `${siteUrl}/blog/${slug}`;
+    const articleUrl = `${siteUrl}/blog/${resolvePostSlug(post)}`;
+    const ogImage = post.imageUrl
+        ? post.imageUrl.startsWith("http://") || post.imageUrl.startsWith("https://")
+            ? post.imageUrl
+            : `${siteUrl}${post.imageUrl.startsWith("/") ? "" : "/"}${post.imageUrl}`
+        : undefined;
 
     return {
         title: `${post.title} | Yegna Pay Blog`,
@@ -43,11 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             publishedTime: new Date(post.date).toISOString(),
             authors: ["Yegna Pay Core Engineering"],
             tags: post.tags,
+            ...(ogImage ? { images: [{ url: ogImage }] } : {}),
         },
         twitter: {
             card: "summary_large_image",
             title: post.title,
             description: post.description,
+            ...(ogImage ? { images: [ogImage] } : {}),
         },
     };
 }
@@ -55,16 +69,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogDetails({ params }: Props) {
     const { slug } = await params;
     const posts = await fetchBlogPosts();
-    const index = posts.findIndex((p) => resolvePostSlug(p) === slug);
-    const post = posts[index];
+    const index = findPostByIdentifier(posts, slug);
+    const post = index >= 0 ? posts[index] : undefined;
 
     if (!post) {
         notFound();
     }
 
+    const resolvedSlug = resolvePostSlug(post);
     const previousPost = index > 0 ? posts[index - 1] : null;
     const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
-    const related = posts.filter((item) => resolvePostSlug(item) !== slug).slice(0, 3);
+    const related = posts.filter((item) => resolvePostSlug(item) !== resolvedSlug).slice(0, 3);
 
     return (
         <>
@@ -75,7 +90,7 @@ export default async function BlogDetails({ params }: Props) {
                 <div className="relative z-10">
                     <ArticleReader
                         post={post}
-                        slug={slug}
+                        slug={resolvedSlug}
                         related={related}
                         previous={previousPost ? { title: previousPost.title, slug: resolvePostSlug(previousPost) } : null}
                         next={nextPost ? { title: nextPost.title, slug: resolvePostSlug(nextPost) } : null}
